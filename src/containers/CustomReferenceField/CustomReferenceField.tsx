@@ -137,6 +137,7 @@ const CustomReferenceField: React.FC = () => {
           referenceTo={referenceTo}
           stack={stackRef.current}
           onSave={handleSave}
+          initialSelected={selectedRefs}
         />
       ),
       modalProps: {

@@ -26,6 +26,8 @@ interface SelectModalProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   stack: any;
   onSave: (selected: ReferenceValue[]) => void;
+  /** References already saved in the field. The picker opens with them selected. */
+  initialSelected?: ReferenceValue[];
 }
 
 const columns = [
@@ -45,6 +47,7 @@ const SelectModal: React.FC<SelectModalProps> = ({
   referenceTo,
   stack,
   onSave,
+  initialSelected = [],
 }) => {
   const options = referenceTo.map((ct) => ({ label: ct, value: ct }));
   const [selectedContentType, setSelectedContentType] = useState(
@@ -52,7 +55,7 @@ const SelectModal: React.FC<SelectModalProps> = ({
   );
   const [entries, setEntries] = useState<EntryItem[]>([]);
   const [loading, setLoading] = useState(false);
-  const [selected, setSelected] = useState<ReferenceValue[]>([]);
+  const [selected, setSelected] = useState<ReferenceValue[]>(initialSelected);
 
   useEffect(() => {
     if (!selectedContentType || !stack) return;
@@ -87,9 +90,12 @@ const SelectModal: React.FC<SelectModalProps> = ({
     (selectedRows: EntryItem[]) => {
       if (!selectedContentType) return;
 
-      // Keep selections from other content types
+      // Keep selections from other content types, and selections of this
+      // content type that the table does not show (not loaded, or past the
+      // first page of results). The table reports only the rows it shows.
+      const shown = new Set(entries.map((e) => e.uid));
       const otherSelections = selected.filter(
-        (s) => s._content_type_uid !== selectedContentType.value
+        (s) => s._content_type_uid !== selectedContentType.value || !shown.has(s.uid)
       );
 
       const currentSelections = selectedRows.map((entry) => ({
@@ -100,7 +106,7 @@ const SelectModal: React.FC<SelectModalProps> = ({
 
       setSelected([...otherSelections, ...currentSelections]);
     },
-    [selectedContentType, selected]
+    [selectedContentType, selected, entries]
   );
 
   const handleAdd = () => {
@@ -108,10 +114,12 @@ const SelectModal: React.FC<SelectModalProps> = ({
     closeModal?.();
   };
 
-  // Build initialSelectedRowIds for the current content type's entries
+  // The Venus Table identifies rows by `uniqueKey` (uid), not by index, and
+  // reads this only when it mounts. The `key` on the Table below remounts it
+  // when the entries load, so the saved references show as selected.
   const initialSelectedRowIds: Record<string, boolean> = {};
   if (selectedContentType) {
-    entries.forEach((entry, index) => {
+    entries.forEach((entry) => {
       if (
         selected.some(
           (s) =>
@@ -119,7 +127,7 @@ const SelectModal: React.FC<SelectModalProps> = ({
             s._content_type_uid === selectedContentType.value
         )
       ) {
-        initialSelectedRowIds[index] = true;
+        initialSelectedRowIds[entry.uid] = true;
       }
     });
   }
@@ -148,6 +156,7 @@ const SelectModal: React.FC<SelectModalProps> = ({
           )}
           <div className="table-wrapper">
             <Table
+              key={`${selectedContentType?.value ?? ""}:${loading ? "loading" : entries.length}`}
               columns={columns}
               data={entries}
               uniqueKey="uid"
