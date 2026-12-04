@@ -33,6 +33,7 @@ const SidebarLocalizeFromExtension = React.lazy(() => import("../SidebarLocalize
 const SidebarWidgetSeoPromptsExtension = React.lazy(() => import("../SidebarWidgetSeoPrompts/SidebarWidgetSeoPrompts"));
 const FindReplaceExtension = React.lazy(() => import("../FindReplace/FindReplace"));
 const SidebarLocaleStatusExtension = React.lazy(() => import("../SidebarLocaleStatus/SidebarLocaleStatus"));
+const SidebarPublishGuardrailExtension = React.lazy(() => import("../SidebarPublishGuardrail/SidebarPublishGuardrail"));
 
 function App() {
   return (
@@ -216,6 +217,16 @@ function App() {
               <Suspense>
                 <EntrySidebarExtensionProvider>
                   <SidebarLocaleStatusExtension />
+                </EntrySidebarExtensionProvider>
+              </Suspense>
+            }
+          />
+          <Route
+            path="/sidebar-publish-guardrail"
+            element={
+              <Suspense>
+                <EntrySidebarExtensionProvider>
+                  <SidebarPublishGuardrailExtension />
                 </EntrySidebarExtensionProvider>
               </Suspense>
             }

@@ -118,6 +118,12 @@
             "signed": false,
             "enabled": true,
             "name": "AI Content Generator"
+          },
+          {
+            "path": "/sidebar-publish-guardrail",
+            "signed": false,
+            "enabled": true,
+            "name": "Reference Publish Guardrail"
           }
         ]
       },

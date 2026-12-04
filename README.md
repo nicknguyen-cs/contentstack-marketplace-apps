@@ -17,6 +17,7 @@ Each app has its own README next to its code. This page is the map.
 | App | What it does | Docs |
 |-----|--------------|------|
 | **Locale Status** | One card per stack locale: is the entry localized there, when was it last saved, where and when was it published (and is that publish stale), and which workflow stage it is in. | [`src/containers/SidebarLocaleStatus`](src/containers/SidebarLocaleStatus/README.md) |
+| **Reference Publish Guardrail** | Before you publish a page with its references, checks each reference against the publish rules for the environment: which can publish, which are blocked, and which have changes that no rule checks. Read-only. | [`src/containers/SidebarPublishGuardrail`](src/containers/SidebarPublishGuardrail/README.md) |
 | **Localize From Locale** | Localize the locale you are editing by copying content from a source locale you choose, instead of the fallback chain. | [`src/containers/SidebarLocalizeFrom`](src/containers/SidebarLocalizeFrom/README.md) |
 | **Entry Draft** | Save the editor's current, unsaved state to a JSON asset and load it back later. No entry version is created. | [`src/containers/SidebarWidget`](src/containers/SidebarWidget/README.md) |
 | **AI Content Generator** | Fill every supported field in an entry with on-topic content from OpenAI, including modular blocks, groups, global fields and JSON RTE. | [`src/containers/SidebarWidgetAiGen`](src/containers/SidebarWidgetAiGen/README.md) |

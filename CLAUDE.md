@@ -61,6 +61,7 @@ Routes in `App.tsx` map to Contentstack UI locations. Each route lazy-loads its 
 |-------|-----------|-------------|
 | `/sidebar-locale-status` | SidebarLocaleStatus | Entry sidebar: per-locale localization, publish, workflow status |
 | `/sidebar-localize-from` | SidebarLocalizeFrom | Entry sidebar: localize from a chosen source locale |
+| `/sidebar-publish-guardrail` | SidebarPublishGuardrail | Entry sidebar: tree of references checked against publish rules before publish-with-references |
 | `/entry-sidebar`, `/sidebar-draft` | SidebarWidget (EntrySidebar) | Entry sidebar: save/load draft to an asset |
 | `/sidebar-ai-generate` | SidebarWidgetAiGen | Entry sidebar: OpenAI content generation |
 | `/sidebar-seo-prompts` | SidebarWidgetSeoPrompts | Entry sidebar: SEO/AEO/GEO demo |
