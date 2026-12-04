@@ -1,13 +1,15 @@
-# Locale Status — entry sidebar widget
+# Locale Status: entry sidebar widget
 
-One card per stack locale, showing for the open entry:
+This widget shows one card for each locale of the stack. Each card shows this data for the open entry:
 
-- **Localized**: whether the entry has its own copy in that locale, or which locale it falls back to.
-- **Saved**: when the localized copy was last saved, and its version number.
-- **Published**: one line per environment with the publish time and version, plus a **stale** chip when the entry has been saved since that publish.
-- **Workflow**: the workflow stage the localized copy sits in, with its colour and due date if set.
+| Item | Shows |
+|---|---|
+| **Localized** | If the entry has its own copy in that locale. If not, the locale that it falls back to. |
+| **Saved** | The time of the last save of the localized copy, and its version number. |
+| **Published** | One line for each environment, with the publish time and version. A **stale** chip shows if the entry was saved after that publish. |
+| **Workflow** | The workflow stage of the localized copy, with its color. The due date shows if it is set. |
 
-The master locale and the locale you are editing are chipped and sorted to the top. A checkbox hides locales the entry is not localized in, and the header summarises "X of Y locales localized".
+The master locale and the locale that you edit have a chip (**master**, **editing**). They show at the top of the list. The **Hide locales that aren't localized** checkbox hides the locales where the entry is not localized. The header shows "X of Y locales localized".
 
 ## Where it runs
 
@@ -20,20 +22,20 @@ The master locale and the locale you are editing are chipped and sorted to the t
 
 ## Configuration
 
-None. All reads go through `appSdk.stack`, which runs as the logged-in user. If the user's role cannot read the entry in a locale, that card shows an inline error and the rest still render.
+None. All reads go through `appSdk.stack`, which runs as the logged-in user. If the role of the user cannot read the entry in a locale, that card shows an error. The other cards show as usual.
 
 ## How it works
 
-1. Fetch the stack's locales and environments once.
-2. Fetch the entry once per locale with `include_publish_details=true` and `include_workflow=true`, at most four requests in flight so a stack with many locales stays under the Management API rate limit.
-3. Build one row per locale. The CMA answers a request for an unlocalized locale with the fallback copy, and that copy's `locale` field names the fallback, so `response.locale === requested locale` is the localization test. No separate "entry languages" call is needed.
-4. Re-run automatically when the editor fires `onSave`, `onPublish` or `onUnPublish`, and on the refresh button. Results from a superseded refresh are dropped.
+1. Read the locales and environments of the stack one time.
+2. Read the entry one time for each locale, with `include_publish_details=true` and `include_workflow=true`. A maximum of four requests run at the same time. Thus a stack with many locales stays below the Management API rate limit.
+3. Make one row for each locale. For a locale where the entry is not localized, the CMA returns the fallback copy. The `locale` field of that copy is the fallback locale. Thus `response.locale === requested locale` is the test for localization. No separate "entry languages" call is necessary.
+4. Do the steps again when the editor sends `onSave`, `onPublish`, or `onUnPublish`. Also do them again when you click the refresh button. The widget ignores the results of an older refresh.
 
 ## Design decisions
 
-- **Unlocalized rows show a dash for Saved and Workflow.** The fetched copy belongs to the fallback locale, so its save time and workflow stage would be mislabelled. Publish info is still shown because publishes are recorded per target locale, which is accurate even for inherited content.
-- **Stale detection** compares the published version to the current version of the same copy, so it is right for inherited publishes too. When the API omits the version, no stale flag is shown.
-- Errors are per row and never blank the widget.
+- **Rows that are not localized show a dash for Saved and Workflow.** The copy that the widget reads is from the fallback locale. Its save time and workflow stage would show with the wrong label. The widget shows the publish data, because Contentstack records each publish for the target locale. This data is correct also for inherited content.
+- **Stale detection** compares the published version with the current version of the same copy. Thus it is correct also for inherited publishes. If the API does not give the version, the widget does not show a stale chip.
+- Errors apply to one row only. An error never clears the widget.
 
 ## Files
 

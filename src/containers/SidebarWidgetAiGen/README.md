@@ -1,6 +1,8 @@
-# AI Content Generator — Contentstack Sidebar Widget
+# AI Content Generator: entry sidebar widget
 
-A sidebar widget for Contentstack that uses OpenAI to generate on-topic content for all supported fields in an entry. Open any entry, type a topic (or leave blank for a random one), and click **Generate with AI** to populate fields instantly.
+This widget uses OpenAI to write on-topic content for all supported fields of an entry. Open an entry and type a topic. If you do not type a topic, the widget selects a random one. Click **Generate with AI** to fill the fields.
+
+The widget does not save the entry. You examine the content and save the entry yourself.
 
 ## Where it runs
 
@@ -11,84 +13,90 @@ A sidebar widget for Contentstack that uses OpenAI to generate on-topic content 
 | Manifest name | AI Content Generator |
 | Provider | `EntrySidebarExtensionProvider` |
 
-The OpenAI call is made from the browser with the configured key. Fine for internal use; put a proxy in front of it for anything shared.
+> **Caution:** The browser calls OpenAI directly with the configured key. Use this only for internal work. For a shared installation, put a proxy in front of the OpenAI call.
 
 ## Features
 
-- **One-click generation** for text, number, boolean, date, link, select, and Rich Text (JSON RTE) fields
-- **Modular Blocks support** — generates content for existing block instances and lets you add new blocks via checkboxes
-- **Nested structures** — handles groups inside blocks, groups inside groups, multiple-instance groups, and global fields
-- **Rich Text** — produces formatted HTML (headings, lists, bold/italic) and converts it to Contentstack's JSON RTE format automatically
-- **Progress feedback** — shows which field is being generated and applied in real time
+- **One-click generation** for text, number, boolean, date, link, select, and Rich Text (JSON RTE) fields.
+- **Modular Blocks**: the widget writes content for the block instances in the entry. You can also add new blocks with checkboxes.
+- **Nested structures**: the widget supports groups in blocks, groups in groups, multiple-instance groups, and global fields.
+- **Rich Text**: the widget makes formatted HTML (headings, lists, bold, italic). Then it changes the HTML to the Contentstack JSON RTE format.
+- **Progress**: the widget shows the field that it generates or applies at that time.
 
-## Setup
+## Configuration
 
-### 1. App Configuration
+### 1. Fill in App Configuration
 
-In the Contentstack app settings page, fill in:
+On the app settings page in Contentstack, fill in these fields:
 
 | Field | Description |
 |-------|-------------|
-| **Stack API Key** | Your stack's API key |
-| **Management Token** | A management token with read access to content types |
-| **Region** | US, EU, or Azure NA (sets the CMA base URL) |
-| **OpenAI API Key** | Your OpenAI API key (stored in server configuration) |
-| **OpenAI Organization ID** | *(Optional)* Your OpenAI org ID |
+| **Stack API Key** | The API key of your stack |
+| **Management Token** | A management token that can read content types |
+| **Region** | US, EU, or Azure NA. This sets the CMA base URL. |
+| **OpenAI API Key** | Your OpenAI API key. The app stores it in `configuration` and in `serverConfiguration`. |
+| **OpenAI Organization ID** | *(Optional)* Your OpenAI organization ID |
 
-### 2. Enable the Sidebar
+### 2. Add the sidebar widget
 
-Add the app as a **Sidebar Widget** on the content types you want to use it with. The widget will appear in the entry editor sidebar.
+1. Add the app as a **Sidebar Widget** on each content type that you want to use it with.
+2. Open an entry of that content type. The widget shows in the sidebar of the entry editor.
 
-## How It Works
+## Use the widget
 
-### Generation Flow
+1. Open an entry.
+2. In **Topic**, type a topic. To get a random demo topic, leave it empty.
+3. Optional: under **Generate new blocks**, select each block type that you want to add.
+4. Click **Generate with AI**.
+5. Examine the content in the fields.
+6. Save the entry.
 
-1. **Fetch schema** — The widget reads the current entry's content type schema from the CMA, including global field definitions.
+## How it works
 
-2. **Discover fields (slots)** — Walks the schema against the current entry data to build a flat list of "slots" — one per field instance to generate. Each slot has:
-   - A `path` to locate the value in the entry (e.g. `["page_components", 0, "hero", "title"]`)
-   - A `key` used as the JSON key in the LLM prompt/response (e.g. `page_components.0.hero.title`)
-   - The field's `data_type` so the LLM knows what to produce
+### Generation flow
 
-3. **Call OpenAI** — Sends all slot keys and types to `gpt-4o-mini` with a system prompt that describes each output format. The model returns a single JSON object with one value per field.
+1. **Get the schema.** The widget reads the content type schema of the entry from the CMA. The schema includes the global field definitions.
+2. **Find the fields (slots).** The widget compares the schema with the entry data. It makes a flat list of "slots", one for each field instance to generate. Each slot has:
+   - A `path` that finds the value in the entry (example: `["page_components", 0, "hero", "title"]`).
+   - A `key` that is the JSON key in the LLM prompt and response (example: `page_components.0.hero.title`).
+   - The `data_type` of the field, which tells the LLM what to make.
+3. **Call OpenAI.** The widget sends all slot keys and types to `gpt-4o-mini`. The system prompt describes each output format. The model returns one JSON object with one value for each field.
+4. **Change the types.** The widget parses the response and changes each value to the correct type (number, boolean, link object, ISO date). For JSON RTE fields, it changes the HTML string to a JSON RTE document with `@contentstack/json-rte-serializer`.
+5. **Apply to the entry.** The widget sets each value with `entry.getField(uid).setData(value)` from the App SDK:
+   - **Scalar fields** (top-level text, number, and other types): the widget sets them directly.
+   - **Group fields**: the widget builds a nested object or array. Then it sets it on the top-level group field.
+   - **Block fields**: the widget builds the full blocks array and merges it with the blocks in the entry. Then it sets it on the blocks field.
 
-4. **Coerce and convert** — Parses the response and coerces each value to the correct type (numbers, booleans, link objects, ISO dates). For JSON RTE fields, converts the HTML string into a JSON RTE document using `@contentstack/json-rte-serializer`.
+The widget changes the entry in the editor only. It does **not save** the entry. The user examines the content and saves.
 
-5. **Apply to entry** — Sets each value via the App SDK's `entry.getField(uid).setData(value)`:
-   - **Scalar fields** (top-level text, number, etc.) — set directly
-   - **Group fields** — assembled into a nested object/array then set on the top-level group field
-   - **Block fields** — assembled into the full blocks array (merged with existing blocks) then set on the blocks field
+### Supported field types
 
-The entry is updated in the editor but **not saved automatically** — the user reviews and saves.
-
-### Supported Field Types
-
-| Content Type Field | What Gets Generated |
+| Content type field | What the widget makes |
 |--------------------|-------------------|
 | Single-line text | On-topic string |
 | Multi-line text | On-topic paragraph |
-| Rich Text (JSON RTE) | Formatted HTML converted to JSON RTE document |
-| Number | Contextual number |
+| Rich Text (JSON RTE) | Formatted HTML, changed to a JSON RTE document |
+| Number | Number that agrees with the topic |
 | Boolean | `true` / `false` |
 | Date (ISO) | ISO 8601 date string |
 | Link | `{ title, url }` object |
-| Select (enum) | One of the allowed values |
-| Group (single) | Recurses into child fields |
-| Group (multiple) | Generates for each existing instance; 2 instances for new blocks |
-| Modular Blocks | Generates for existing instances + user-selected new block types |
-| Global Fields | Resolves the referenced schema and recurses |
+| Select (enum) | One of the permitted values |
+| Group (single) | Values for each child field |
+| Group (multiple) | Values for each instance in the entry. For new blocks, 2 instances. |
+| Modular Blocks | Values for the instances in the entry, and for the new block types that the user selects |
+| Global Fields | The widget gets the referenced schema, then makes values for its fields |
 
-**Skipped:** Reference fields, file/asset fields, fields with custom extensions.
+**Skipped:** reference fields, file and asset fields, fields with custom extensions, and text fields with the UID `url`.
 
-### New Block Generation
+### New blocks
 
-The sidebar shows checkboxes for each available block type in the content type. Check a block type to generate a new instance with AI-populated fields appended to the existing blocks array. The field count shown next to each block type includes fields in nested groups.
+The sidebar shows a checkbox for each block type in the content type. Select a block type to add a new instance of it. The widget fills the fields of the new instance and adds it after the blocks in the entry. The field count next to each block type includes the fields in nested groups.
 
-## File Overview
+## Files
 
 | File | Purpose |
 |------|---------|
-| `SidebarWidgetAiGen.tsx` | React component — UI, SDK init, orchestration |
+| `SidebarWidgetAiGen.tsx` | React component: UI, SDK init, orchestration |
 | `generator.ts` | Schema traversal, slot building, OpenAI call, type coercion, entry apply |
 | `services.ts` | CMA API calls (content type schema fetch) |
 | `types.ts` | TypeScript interfaces |
@@ -103,4 +111,6 @@ npm run build        # Production build
 npm run typecheck    # TypeScript check
 ```
 
-Open an entry in Contentstack with the sidebar widget enabled, and the widget will load from your dev server.
+1. Start the dev server.
+2. In Contentstack, open an entry that has the sidebar widget.
+3. The widget loads from your dev server.

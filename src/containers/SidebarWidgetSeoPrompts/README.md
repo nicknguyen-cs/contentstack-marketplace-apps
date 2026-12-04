@@ -1,14 +1,23 @@
-# SEO/AEO/GEO Demo Prompts — entry sidebar widget
+# SEO/AEO/GEO Demo Prompts: entry sidebar widget
 
-A sales-demo widget that shows what answer-engine optimisation does for an entry. It never writes to the entry.
+This widget is for sales demos. It shows what answer-engine optimization does for an entry. The widget does not write to the entry.
 
-On **Run demo** it:
+When you click **Run demo**, the widget does these steps:
 
-1. Runs a generation agent over the entry's content to produce a publish-ready "answer layer": answer-first copy, a meta title and description, key facts, a buyer FAQ, and schema.org JSON-LD (`Article` + `FAQPage`) assembled deterministically from those fields.
-2. Takes the FAQ's buyer questions and asks an answer engine each one twice, once against a degraded snippet of the un-optimised page and once against the generated layer, under a strict "answer only from the source, otherwise say Not stated" rule.
-3. Opens a modal with the before/after scoreboard and the generated artifact.
+1. A generation agent reads the content of the entry. It makes an "answer layer" that is ready to publish. The layer contains:
+   - Copy that starts with the answer.
+   - A meta title and a meta description.
+   - Key facts.
+   - A buyer FAQ.
+   - schema.org JSON-LD (`Article` + `FAQPage`). The widget builds the JSON-LD from the fields above with fixed code, not with the model.
+2. The widget takes the buyer questions from the FAQ. It asks an answer engine each question two times:
+   - One time with a reduced snippet of the page before optimization.
+   - One time with the generated layer.
 
-This is a real model with **simulated** post-publish retrieval. No search engine is queried.
+   The rule for both is strict: "answer only from the source, otherwise say Not stated".
+3. The widget opens a modal. The modal shows the before/after scoreboard and the generated artifact.
+
+> **Note:** The model is real. The retrieval after publish is **simulated**. The widget does not query a search engine.
 
 ## Where it runs
 
@@ -21,16 +30,25 @@ This is a real model with **simulated** post-publish retrieval. No search engine
 
 ## Configuration
 
-**OpenAI API Key** (and optional org ID) from [App Configuration](../AppConfiguration/README.md). No Contentstack tokens are needed; the entry is read through the App SDK.
+Set the **OpenAI API Key** in [App Configuration](../AppConfiguration/README.md). The organization ID is optional. The widget needs no Contentstack tokens. It reads the entry through the App SDK.
 
-The OpenAI call is made from the browser with the configured key. That is fine for demos; for anything shared, put a proxy in front of it.
+> **Caution:** The browser calls OpenAI directly with the configured key. This is satisfactory for demos. For a shared installation, put a proxy in front of the OpenAI call.
 
-## Notes
+## Use the widget
 
-- Uses `gpt-4o-mini` on purpose. A stronger model often answers the un-optimised prompt well already, which hides the gap the demo is meant to show.
-- Up to four questions are tested per run.
-- Thin entries may not yield buyer questions; the widget says so and stops.
-- The header shows the cloud, region and host the app is loaded in, derived from the parent frame origin.
+1. Open an entry that has content.
+2. Click **Run demo**.
+3. Wait for the modal to open.
+4. Read the before/after scoreboard and the generated artifact.
+
+The widget reads the editor data, so it includes changes that you did not save. The button is disabled until the key is set and the entry has content.
+
+## Limits
+
+- The widget uses `gpt-4o-mini` intentionally. A stronger model frequently answers the prompt well before optimization. This hides the difference that the demo must show.
+- The widget tests a maximum of four questions in each run.
+- If an entry has too little content, the agent can find no buyer questions. The widget then shows a message and stops.
+- The header shows the cloud, the region, and the host where the app runs. The region comes from the App SDK. The cloud and the host come from the origin of the parent frame.
 
 ## Files
 

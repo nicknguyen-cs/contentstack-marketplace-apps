@@ -1,8 +1,8 @@
-# Localize From Locale — entry sidebar widget
+# Localize From Locale: entry sidebar widget
 
-Contentstack's native "localize" copies the fallback chain into a locale. This widget lets an editor pick **any** already-localized locale as the source instead, then copies its content into the locale currently being edited.
+The native "localize" function of Contentstack copies content from the fallback chain into a locale. With this widget, an editor can select **any** locale where the entry is already localized as the source. The widget then copies that content into the locale that the editor is editing.
 
-Typical use: `fr-ca` should start from `fr-fr`, not from the `en-us` master it falls back to.
+Example: `fr-ca` must start from `fr-fr`, not from the `en-us` master that it falls back to.
 
 ## Where it runs
 
@@ -13,30 +13,34 @@ Typical use: `fr-ca` should start from `fr-fr`, not from the `en-us` master it f
 | Manifest name | Localize From Locale |
 | Provider | `EntrySidebarExtensionProvider` |
 
-## Using it
+## Use the widget
 
-1. Open a saved entry and switch to the locale you want to localize (not the master).
-2. The banner tells you whether that locale is already localized or currently inheriting fallback content.
-3. Pick a source locale. Locales the entry is not localized in are listed but disabled.
-4. Click **Copy & localize**. If the target already has its own content, a typed confirmation asks you to type the locale code before it is replaced.
-5. Reload the entry to see the copied content. Unsaved edits in the open editor are not part of the copy.
+1. Open a saved entry.
+2. Change to the locale that you want to localize. Do not use the master locale.
+3. Read the banner. It tells you if the locale is already localized or if it inherits fallback content.
+4. In **Copy from**, select a source locale. The list shows locales where the entry is not localized, but you cannot select them.
+5. Click **Copy & localize**.
+6. If the target locale already has its own content, a dialog opens. Type the locale code to confirm the replacement.
+7. Reload the entry to see the copied content.
+
+> **Note:** The copy does not include changes in the open editor that you did not save.
 
 ## Configuration
 
-None. Reads and writes go through `appSdk.stack` as the logged-in user, so the user's role must allow updating entries in the target locale.
+None. Reads and writes go through `appSdk.stack` as the logged-in user. The role of the user must let the user update entries in the target locale.
 
 ## How it works
 
-- Reads the entry as it exists in the source locale, strips system keys (`uid`, `_version`, `_workflow`, `publish_details`, `ACL`, and so on), and writes the remaining fields to the target locale with `Entry.language(target).update()`. That write is what localizes the target. A new entry version is created, so history is kept.
-- Non-localizable fields keep their shared values; the API ignores them in the update.
-- Localized status for the current locale is derived without a network call: the editor payload reports the locale of the content it serves, and for an unlocalized entry that is the fallback locale. Equality with the editing locale means localized.
-- After a successful copy the widget asserts "localized" itself, because the editor's payload stays stale until the page reloads.
+- The widget reads the entry in the source locale. It removes the system keys (`uid`, `_version`, `_workflow`, `publish_details`, `ACL`, and others). It writes the other fields to the target locale with `Entry.language(target).update()`. This write localizes the target. It makes a new entry version, so the history stays.
+- Fields that are not localizable keep their shared values. The API ignores them in the update.
+- The widget finds the localized status of the current locale without a network call. The editor payload gives the locale of the content that it shows. For an entry that is not localized, this is the fallback locale. If it is the same as the editing locale, the entry is localized.
+- After a successful copy, the widget sets the status to "localized" itself. The payload of the editor stays old until the page reloads.
 
-## Limitations
+## Limits
 
-- Master locale: the widget shows a message and does nothing. There is nothing to localize the master from.
-- Unsaved drafts (no entry UID yet) cannot be localized.
-- Copies are whole-entry. There is no per-field selection.
+- Master locale: the widget shows a message and does nothing. There is no source to localize the master from.
+- You cannot localize a new draft that has no entry UID. Save the entry first.
+- The widget copies the full entry. You cannot select individual fields.
 
 ## Files
 

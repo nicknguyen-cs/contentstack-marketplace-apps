@@ -1,14 +1,16 @@
 # Contentstack Marketplace Apps
 
-A collection of apps for the [Contentstack](https://www.contentstack.com) CMS, built on the official [Marketplace App Boilerplate](https://www.contentstack.com/docs/developers/developer-hub/marketplace-app-boilerplate/) and the [App SDK](https://www.contentstack.com/docs/developers/developer-hub/app-sdk). Everything ships as **one Developer Hub app**: each UI location (sidebar widget, custom field, dashboard widget, full page) is a route in a single React + TypeScript + Vite codebase, so you install once and enable whichever locations you want.
+This repository contains sample apps for the [Contentstack](https://www.contentstack.com) CMS. Use them as a starting point for a proof of concept.
 
-Each app has its own README next to its code. This page is the map.
+The apps use the [Marketplace App Boilerplate](https://www.contentstack.com/docs/developers/developer-hub/marketplace-app-boilerplate/) and the [App SDK](https://www.contentstack.com/docs/developers/developer-hub/app-sdk). All apps are in **one Developer Hub app**. Each UI location is a route in one React, TypeScript, and Vite codebase. Examples of UI locations: sidebar widget, custom field, dashboard widget, full page. You install the app one time. Then you enable the locations that you need.
 
-> **Proof of concept. Not production ready. Use at your own risk.**
+Each app has a README in its folder. This page is the catalog.
+
+> **Caution: Proof of concept. Not ready for production. Use at your own risk.**
 >
-> These apps are experiments and demos built to explore what the Contentstack App SDK can do. They have not been hardened, load-tested, or security-reviewed. Several write to entries, upload assets, or merge branch schemas, so try them on a sandbox stack first and read each app's README for its limitations before pointing one at real content. No warranty is given, and no support is implied.
+> These apps are samples and demos. Nobody did hardening, load tests, or a security review on them. Some apps write to entries, upload assets, or merge branch schemas. Try each app on a sandbox stack first. Read the limits in the README of the app before you use it on real content. There is no warranty and no support.
 >
-> The code and documentation in this repo were written with AI assistance (Claude), reviewed and directed by a human.
+> AI (Claude) helped to write the code and the documentation. A person directed and reviewed the work.
 
 ## The apps
 
@@ -16,80 +18,81 @@ Each app has its own README next to its code. This page is the map.
 
 | App | What it does | Docs |
 |-----|--------------|------|
-| **Locale Status** | One card per stack locale: is the entry localized there, when was it last saved, where and when was it published (and is that publish stale), and which workflow stage it is in. | [`src/containers/SidebarLocaleStatus`](src/containers/SidebarLocaleStatus/README.md) |
-| **Reference Publish Guardrail** | Before you publish a page with its references, checks each reference against the publish rules for the environment: which can publish, which are blocked, and which have changes that no rule checks. Read-only. | [`src/containers/SidebarPublishGuardrail`](src/containers/SidebarPublishGuardrail/README.md) |
-| **Localize From Locale** | Localize the locale you are editing by copying content from a source locale you choose, instead of the fallback chain. | [`src/containers/SidebarLocalizeFrom`](src/containers/SidebarLocalizeFrom/README.md) |
-| **Entry Draft** | Save the editor's current, unsaved state to a JSON asset and load it back later. No entry version is created. | [`src/containers/SidebarWidget`](src/containers/SidebarWidget/README.md) |
-| **AI Content Generator** | Fill every supported field in an entry with on-topic content from OpenAI, including modular blocks, groups, global fields and JSON RTE. | [`src/containers/SidebarWidgetAiGen`](src/containers/SidebarWidgetAiGen/README.md) |
-| **SEO/AEO/GEO Demo** | Sales demo: generates an answer-engine-ready layer for the entry and scores an answer engine before vs. after. Read-only. | [`src/containers/SidebarWidgetSeoPrompts`](src/containers/SidebarWidgetSeoPrompts/README.md) |
+| **Locale Status** | Shows one card for each stack locale. Each card shows if the entry is localized, when it was saved, where and when it was published, if that publish is old, and its workflow stage. | [`src/containers/SidebarLocaleStatus`](src/containers/SidebarLocaleStatus/README.md) |
+| **Reference Publish Guardrail** | Before you publish a page with its references, compares each reference with the publish rules of the environment. Shows which can publish, which are blocked, and which have changes that no rule examines. Read only. | [`src/containers/SidebarPublishGuardrail`](src/containers/SidebarPublishGuardrail/README.md) |
+| **Localize From Locale** | Localizes the locale that you edit. It copies content from a source locale that you select, not from the fallback chain. | [`src/containers/SidebarLocalizeFrom`](src/containers/SidebarLocalizeFrom/README.md) |
+| **Entry Draft** | Saves the unsaved state of the editor to a JSON asset. You can load it again later. It does not make an entry version. | [`src/containers/SidebarWidget`](src/containers/SidebarWidget/README.md) |
+| **AI Content Generator** | Fills each supported field in an entry with content from OpenAI. This includes modular blocks, groups, global fields, and JSON RTE. | [`src/containers/SidebarWidgetAiGen`](src/containers/SidebarWidgetAiGen/README.md) |
+| **SEO/AEO/GEO Demo** | Sales demo. Makes an answer-engine layer for the entry. Scores an answer engine before and after. Read only. | [`src/containers/SidebarWidgetSeoPrompts`](src/containers/SidebarWidgetSeoPrompts/README.md) |
 
 ### Custom fields
 
 | App | What it does | Docs |
 |-----|--------------|------|
-| **Live Collaboration** | Google-Docs-style presence and field sync between editors on the same entry, over a small socket.io relay. | [`src/containers/CustomField`](src/containers/CustomField/README.md) |
-| **Dynamic URL** | Builds the entry's URL from a referenced parent, an optional taxonomy term and the title, and keeps it in sync. | [`src/containers/DynamicUrl`](src/containers/DynamicUrl/README.md) |
-| **Taxonomy URL** | Writes the native URL field from taxonomy terms and text fields, with per-term rules so one content type can carry several URL schemes (`/blog/{field:slug}`, `/patchnotes/{term:franchise}/{term:season}/{field:slug}`). | [`src/containers/TaxonomyUrl`](src/containers/TaxonomyUrl/README.md) |
-| **Reference Picker** | A replacement reference field with a searchable modal table for picking entries across the allowed content types. | [`src/containers/CustomReferenceField`](src/containers/CustomReferenceField/README.md) |
+| **Live Collaboration** | Shows which editors are on the same entry and syncs their field changes, like Google Docs. Uses a small socket.io relay. | [`src/containers/CustomField`](src/containers/CustomField/README.md) |
+| **Dynamic URL** | Makes the URL of the entry from a referenced parent, an optional taxonomy term, and the title. Keeps the URL up to date. | [`src/containers/DynamicUrl`](src/containers/DynamicUrl/README.md) |
+| **Taxonomy URL** | Writes the URL field from taxonomy terms and text fields. Rules for each term let one content type have different URL patterns. Examples: `/blog/{field:slug}`, `/patchnotes/{term:franchise}/{term:season}/{field:slug}`. | [`src/containers/TaxonomyUrl`](src/containers/TaxonomyUrl/README.md) |
+| **Reference Picker** | A reference field with a modal table. You can search and select entries from the allowed content types. | [`src/containers/CustomReferenceField`](src/containers/CustomReferenceField/README.md) |
 
 ### Stack dashboard widgets
 
 | App | What it does | Docs |
 |-----|--------------|------|
-| **Find & Replace** | Stack-wide plain-text find and replace across content types and locales, with a preview before anything is written. | [`src/containers/FindReplace`](src/containers/FindReplace/README.md) |
-| **Custom Dashboard** | A composable widget grid with global filters. Ships Draft vs Published, Approval Aging and Branch Merge Activity widgets. | [`src/containers/CustomDashboard`](src/containers/CustomDashboard/README.md) |
+| **Find & Replace** | Finds and replaces plain text in all content types and locales of the stack. Shows a preview before it writes. | [`src/containers/FindReplace`](src/containers/FindReplace/README.md) |
+| **Custom Dashboard** | A grid of widgets with global filters. Includes the Draft vs Published, Approval Aging, and Branch Merge Activity widgets. | [`src/containers/CustomDashboard`](src/containers/CustomDashboard/README.md) |
 
 ### Full page
 
 | App | What it does | Docs |
 |-----|--------------|------|
-| **Branch Console** | Compare, merge, cherry-pick and revert branch schemas (content types and global fields) from inside Contentstack. | [`src/containers/BranchConsole`](src/containers/BranchConsole/README.md) |
+| **Branch Console** | Compares, merges, cherry-picks, and reverts branch schemas (content types and global fields) in Contentstack. | [`src/containers/BranchConsole`](src/containers/BranchConsole/README.md) |
 
 ### App configuration
 
 | App | What it does | Docs |
 |-----|--------------|------|
-| **App Configuration** | The settings page the other apps read from: stack credentials, region, and OpenAI keys, with live validation and a connection test. | [`src/containers/AppConfiguration`](src/containers/AppConfiguration/README.md) |
+| **App Configuration** | The settings page for the other apps: stack credentials, region, and OpenAI keys. It validates the values and tests the connection. | [`src/containers/AppConfiguration`](src/containers/AppConfiguration/README.md) |
 
-The remaining folders under `src/containers` (`AssetSidebarWidget`, `ContentTypeSidebar`, `DashboardWidget`, `FieldModifier`, `FullPage`, `GlobalFullPage`, `404`, `Tooltip`) are unmodified boilerplate demo pages.
+The other folders in `src/containers` are boilerplate demo pages with no changes: `AssetSidebarWidget`, `ContentTypeSidebar`, `DashboardWidget`, `FieldModifier`, `FullPage`, `GlobalFullPage`, `404`, `Tooltip`.
 
-## Getting started
+## Get started
 
-### Run locally
+### Run the app on your computer
 
-```bash
-npm install
-npm run dev        # http://localhost:3000
-```
+1. Run `npm install`.
+2. Run `npm run dev`. The app runs on `http://localhost:3000`.
 
-### Register the app in Contentstack
+### Add the app to Contentstack
 
-1. In **Developer Hub**, create a new app targeting a stack.
-2. Under **Hosting**, pick custom hosting and set the URL to `http://localhost:3000` (or your deployed URL).
-3. Under **UI Locations**, add the locations you want. The paths and names are listed in [`manifest.json`](manifest.json). For example, the Locale Status sidebar is `cs.cm.stack.sidebar` at `/sidebar-locale-status`.
+1. In **Developer Hub**, create a new app for a stack.
+2. In **Hosting**, select custom hosting. Set the URL to `http://localhost:3000` or to your hosting URL.
+3. In **UI Locations**, add the locations that you need. [`manifest.json`](manifest.json) has the paths and names. Example: the Locale Status sidebar is `cs.cm.stack.sidebar` at `/sidebar-locale-status`.
 4. Install the app on your stack.
-5. Open the app's **Configuration** page in the stack and fill in what the apps you enabled need. See [App Configuration](src/containers/AppConfiguration/README.md) and each app's README.
+5. In the stack, open the **Configuration** page of the app. Type the values that your apps need. See [App Configuration](src/containers/AppConfiguration/README.md) and the README of each app.
 
-You can also import `manifest.json` into Developer Hub directly with the Contentstack CLI (`csdx app:create` / `csdx app:update`).
+You can also send `manifest.json` to Developer Hub with the Contentstack CLI (`csdx app:create`, `csdx app:update`).
 
-### Which apps need configuration
+### Configuration for each app
 
-| Needs | Apps |
+| The app needs | Apps |
 |-------|------|
-| Nothing beyond the logged-in user's role | Locale Status, Localize From Locale, Find & Replace, Reference Picker, Dynamic URL, Taxonomy URL |
-| Stack API key + management token | Entry Draft, Branch Console, Custom Dashboard (merge widget only), AI Content Generator |
+| Only the role of the logged-in user | Locale Status, Localize From Locale, Find & Replace, Reference Picker, Dynamic URL, Taxonomy URL |
+| Stack API key and management token | Entry Draft, Branch Console, Custom Dashboard (merge widget only), AI Content Generator |
+| Management token (read only) | Reference Publish Guardrail (to read publish rules) |
 | OpenAI API key | AI Content Generator, SEO/AEO/GEO Demo |
-| A running socket.io relay (`server/`) | Live Collaboration |
+| A socket.io relay that runs (`server/`) | Live Collaboration |
 
-## How the apps talk to Contentstack
+## How the apps connect to Contentstack
 
-Three access patterns are used on purpose, and each app's README says which one it uses.
+The apps use three access patterns. The README of each app tells which pattern it uses.
 
-- **`appSdk.stack`** (Locale Status, Localize From Locale, Find & Replace). The host window makes the Management API call as the logged-in user, so the user's own role applies and no token or app scope is needed. This is the default for anything new.
-- **Management SDK over the App SDK adapter** (Dynamic URL, Taxonomy URL, Reference Picker). Same session-based auth, using `@contentstack/management` for typed calls.
-- **Direct `fetch` with the management token from App Configuration** (Entry Draft, Branch Console, AI Content Generator). Used for endpoints the App SDK proxy cannot reach, such as branch compare and merge, asset uploads, and schema reads that must honour a `branch` header.
+| Pattern | Apps | How it works |
+|---|---|---|
+| **`appSdk.stack`** | Locale Status, Localize From Locale, Find & Replace, Reference Publish Guardrail | The host window calls the Management API as the logged-in user. The role of the user applies. You do not need a token or an app scope. Use this pattern for new apps. |
+| **Management SDK over the App SDK adapter** | Dynamic URL, Taxonomy URL, Reference Picker | Uses the session of the user, like `appSdk.stack`. Uses `@contentstack/management` for typed calls. |
+| **Direct `fetch` with the management token from App Configuration** | Entry Draft, Branch Console, AI Content Generator, Reference Publish Guardrail (publish rules only) | For endpoints that the App SDK proxy cannot get to. Examples: branch compare and merge, asset uploads, schema reads with a `branch` header, publish rules. |
 
-The `appSdk.api` proxy is avoided for entry and branch work. It returns 403 unless the installation carries matching OAuth scopes, and there is no scope at all for branch merge. See `src/common/hooks/useBranchCmaApi.ts` and `src/containers/FindReplace/api.ts` for the notes behind that decision.
+The apps do not use the `appSdk.api` proxy for entry and branch work. The proxy returns 403 if the installation does not have the matching OAuth scopes. There is no scope for branch merge. See `src/common/hooks/useBranchCmaApi.ts` and `src/containers/FindReplace/api.ts` for the reasons.
 
 ## Repository layout
 
@@ -99,6 +102,7 @@ src/
   common/
     providers/         MarketplaceAppProvider + per-location providers
     hooks/             useAppSdk, useEntry, useAppConfig, useBranchCmaApi, ...
+    utils/             shared helpers (findReferences, ...)
   components/          shared UI (ConfirmDialog, ErrorBoundary, ConfigModal)
 server/                socket.io relay for Live Collaboration (deployed separately)
 scripts/               one-off CMA scripts (e.g. global field usage report)
@@ -118,21 +122,21 @@ npm run format         # prettier
 npm run test:chrome    # Playwright e2e (needs .env, see .env.sample)
 ```
 
-`npm run typecheck` and `npm run lint` currently fail on a clean checkout: the repo pins TypeScript 4.9, which cannot parse the `moduleResolution: bundler` tsconfig, and `@typescript-eslint/eslint-plugin` is not installed. `npm run build` (esbuild) is the working check. Running `npx -p typescript@5 tsc --noEmit` gives a real type check.
+> **Note:** `npm run typecheck` and `npm run lint` fail on a new checkout. The repository uses TypeScript 4.9, which cannot read the `moduleResolution: bundler` setting in tsconfig. Also, `@typescript-eslint/eslint-plugin` is not installed. Use `npm run build` to examine the code. For a full type check, run `npx -p typescript@5 tsc --noEmit`.
 
-## Conventions
+## Rules for the code
 
-- Every app is lazy-loaded from `src/containers/App/App.tsx` and mounted at its own route. Add a route there and a matching entry in `manifest.json` when you add an app.
-- Entry sidebar routes are wrapped in `EntrySidebarExtensionProvider`; custom fields in `CustomFieldExtensionProvider`.
-- Styling is plain CSS modules per app. The Venus component library is available but most apps keep to their own small stylesheets so they fit a 300px sidebar.
-- `@typescript-eslint/no-explicit-any` is an error. The App SDK's stack API is typed `any` upstream, so apps narrow it with a small local interface (see `api.ts` in any sidebar app).
-- No secrets in code. Tokens come from App Configuration; the socket relay URL comes from `VITE_SOCKET_URL`.
+- `src/containers/App/App.tsx` loads each app on demand at its own route. When you add an app, add a route there and an entry in `manifest.json`.
+- Put entry sidebar routes in `EntrySidebarExtensionProvider`. Put custom field routes in `CustomFieldExtensionProvider`.
+- Each app has its own CSS module. You can use the Venus component library. Most apps use their own small stylesheets so that they fit in a 300px sidebar.
+- `@typescript-eslint/no-explicit-any` is an error. The App SDK types the stack API as `any`. Thus, each app uses a small local interface for it. See `api.ts` in a sidebar app.
+- Do not put secrets in the code. Tokens come from App Configuration. The socket relay URL comes from `VITE_SOCKET_URL`.
 
 ## Known gaps
 
-- `/sidebar-draft` mounts the same Entry Draft component as `/entry-sidebar` and is not in the manifest.
-- The Playwright suite covers only the boilerplate locations, not the apps above.
+- `/sidebar-draft` shows the same Entry Draft component as `/entry-sidebar`. It is not in the manifest.
+- The Playwright tests examine only the boilerplate locations. They do not examine the apps above.
 
 ## License
 
-MIT. The scaffold is Contentstack's boilerplate (see [LICENSE](LICENSE)); the apps are built on top of it.
+MIT. The base is the Contentstack boilerplate (see [LICENSE](LICENSE)). The apps are built on it.

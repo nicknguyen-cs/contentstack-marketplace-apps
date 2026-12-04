@@ -1,14 +1,14 @@
-# Taxonomy URL — custom field
+# Taxonomy URL: custom field
 
-Writes the entry's URL from the taxonomy terms the editor picks. Tag an article `blog` and the URL becomes `/blog/my-title`; tag it `patch_notes` plus a season and it becomes `/patch-notes/season-3/my-title`.
+This field writes the URL of the entry from the taxonomy terms that the editor selects. Example: if you tag an article `blog`, the URL is `/blog/my-title`. If you tag it `patch_notes` and a season, the URL is `/patch-notes/season-3/my-title`.
 
-Contentstack's own URL patterns can't switch shape based on a term and can't read custom fields. This field goes the other way: it writes the native URL field directly, live in the editor, so one content type can carry several URL schemes.
+The URL patterns of Contentstack cannot change shape for a term. They also cannot read custom fields. This field works in a different way. It writes the native URL field directly, live in the editor. Thus one content type can have more than one URL scheme.
 
-## Setup
+## Set up the field
 
-1. Add the field (`/taxonomy-url`, data type text) to a content type that has a URL field and a taxonomy field.
-2. Remove any URL pattern from the content type, or it will overwrite the field's work on save.
-3. Paste a config into the field's **Config Parameter** (content type builder → field → Advanced).
+1. Add the field (`/taxonomy-url`, data type text) to a content type. The content type must have a URL field and a taxonomy field.
+2. Remove all URL patterns from the content type. If you do not, the pattern overwrites the URL from the field when you save.
+3. Paste a config into the **Config Parameter** of the field (content type builder → field → Advanced).
 
 ## Config
 
@@ -27,36 +27,56 @@ Contentstack's own URL patterns can't switch shape based on a term and can't rea
 }
 ```
 
-Rules run top to bottom; the first whose `when` term is tagged on the entry wins. `taxonomy` and `term` are UIDs, not names. If no rule matches, the field lists the entry's tags with their UIDs so you can copy them.
+- The field examines the rules from top to bottom. It uses the first rule whose `when` term is tagged on the entry.
+- `taxonomy` and `term` are UIDs, not names.
+- `term` can also be a list of UIDs. The rule then applies if the entry has one of these terms.
+- A rule can have an optional `label`. The field shows it in its header when the rule applies. If there is no `label`, the header shows `taxonomy: term`.
+- If no rule applies, the field shows the tags of the entry with their UIDs. You can copy them from there.
+- If there is no config, the field uses `/{term}/{title}`.
 
-With no config at all the field uses `/{term}/{title}`.
+Optional keys:
 
-Optional keys: `pattern` (fallback when no rule matches), `taxonomyFieldUid` (default `taxonomies`), `titleFieldUid` (`title`), `urlFieldUid` (`url`), `autoSync` (`true`).
+| Key | Default | Use |
+|-----|---------|-----|
+| `pattern` | None | The pattern to use when no rule applies. If there are rules and no `pattern`, the field writes nothing when no rule applies. |
+| `taxonomyFieldUid` | `taxonomies` | The taxonomy field |
+| `taxonomyUid` | Empty | The taxonomy that `{term}` and other tokens without a qualifier read from. If it is empty, they read the first tag of the entry, from any taxonomy. |
+| `titleFieldUid` | `title` | The title field |
+| `urlFieldUid` | `url` | The URL field |
+| `autoSync` | `true` | The default for **Keep URL in sync** |
 
 ## Tokens
 
 | Token | Gives |
 |-------|-------|
-| `{rule_term}` | The term the rule matched on |
-| `{term:x}` | The tagged term under parent term `x`, or from taxonomy `x` |
+| `{term}` | The name of the first tag from `taxonomyUid`. If `taxonomyUid` is empty, the name of the first tag of the entry. |
+| `{term:x}` | The tagged term from taxonomy `x`, or under parent term `x` |
+| `{term_path}` | All ancestors of the term, then the term (`a/b/c`) |
 | `{term_path:x}` | Same, as a path of all its levels below `x` |
+| `{term_uid}` | The UID of the term |
+| `{taxonomy}` | The name of the taxonomy of the term |
+| `{taxonomy_uid}` | The UID of the taxonomy of the term |
+| `{rule_term}` | The term the rule matched on |
+| `{rule_term_path}` | The ancestors of the matched term, then the term |
 | `{title}` | The entry title |
 | `{field:slug}` | Any root-level text field |
 | `{locale}` | The entry's locale code |
 
-Values are slugified (`Season 3` → `season-3`). Text outside braces is kept as is.
+You can add a qualifier `:x` to `{term}`, `{term_path}`, `{term_uid}`, `{taxonomy}`, and `{taxonomy_uid}`. The field first looks for a tag from taxonomy `x`. If there is none, it looks for a tag under parent term `x`. Tokens with the same qualifier use the same tag. `{rule_term}` and `{rule_term_path}` always use the term that the rule matched on.
 
-## In the editor
+The field changes each value to a slug (`Season 3` → `season-3`). Text outside braces stays as it is.
 
-- **Keep URL in sync** rewrites the URL on every change. Untick it to get an **Apply** button instead. The choice is saved with the entry.
-- The URL is only written once every token has a value. Until then the field says what is still missing.
+## Use the field in the editor
 
-## Notes
+- **Keep URL in sync** writes the URL again after each change. Clear it to get an **Apply to** button. The button label ends with the value of `urlFieldUid`. The field saves your choice with the entry.
+- The field writes the URL only when each token has a value. Until then, the field shows the values that are missing.
 
-- Term names are read as the logged-in user through the Management SDK; no token or app config needed.
-- One tag per slot: if two tags fit the same token, the first stored wins.
-- Renaming a term does not update already-saved entries.
+## Limits
+
+- The field reads term names as the logged-in user through the Management SDK. It needs no token and no app configuration.
+- One tag for each token: if two tags fit the same token, the field uses the tag that is stored first.
+- If you rename a term, the field does not change entries that are already saved.
 
 ## Files
 
-`types.ts` shapes · `url.ts` pure logic · `api.ts` Contentstack calls · `resolve.ts` builds one URL · `TaxonomyUrl.tsx` the React UI. Each file opens with an overview comment.
+`types.ts` shapes · `url.ts` pure logic · `api.ts` Contentstack calls · `resolve.ts` builds one URL · `TaxonomyUrl.tsx` the React UI. Each file starts with an overview comment.

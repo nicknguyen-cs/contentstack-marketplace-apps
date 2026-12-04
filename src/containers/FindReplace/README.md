@@ -1,6 +1,8 @@
-# Find & Replace — stack dashboard widget
+# Find & Replace: stack dashboard widget
 
-Stack-wide plain-text find and replace across entries. You choose content types and locales, preview every match with context, tick the entries you want changed, and confirm. Updates create new draft versions; nothing is ever published.
+This widget finds and replaces plain text in entries across the stack. You select content types and locales. You see each match with the text around it. You select the entries to change, and then you confirm.
+
+Each update makes a new draft version. The widget never publishes.
 
 ## Where it runs
 
@@ -10,32 +12,50 @@ Stack-wide plain-text find and replace across entries. You choose content types 
 | Route | `/find-replace` |
 | Manifest name | Find & Replace |
 
-## Using it
+## Use the widget
 
-1. Pick content types (all selected by default) and locales (master only by default; opt into more explicitly).
-2. Enter the search term and replacement. Toggle **case sensitive** and **whole word** as needed.
-3. **Preview matches** pages through the selected entries and lists matches with a snippet either side of each hit.
-4. Tick the entries to change and click **Replace…**. A confirmation dialog states how many replacements across how many entries, then each row reports success or failure. Failed rows can be retried.
+1. Select the content types. By default, all content types are selected.
+2. Select the locales. By default, only the master locale is selected. You must select other locales yourself.
+3. Enter the search term.
+4. Enter the replacement.
+5. If necessary, select **Case sensitive** or **Whole word only**.
+6. Click **Preview matches**. The widget reads the selected entries page by page. It shows each match with a snippet on each side.
+7. Select the entries to change.
+8. Click **Replace…**. A dialog shows the number of replacements and the number of entries.
+9. Type the search term in the dialog to confirm.
+10. Read the result of each row. Each row shows success or failure.
+11. If a row failed, click **Retry failed**.
 
-Editing the form after a scan invalidates the preview; scan again before replacing.
+If you change the form after a scan, the preview is not valid. Do the scan again before you replace.
 
 ## Configuration
 
-None. Everything goes through `appSdk.stack` as the logged-in user, on the branch the app is loaded in. The user's role must allow reading and updating the entries in question.
+None. All calls go through `appSdk.stack` as the logged-in user. The widget uses the branch that the app is loaded in. The role of the user must let the user read and update the entries.
 
 ## What gets replaced
 
-Only `text` fields without an enum: single-line, multi-line and markdown. The scan recurses into groups, global fields and modular blocks. Everything else is skipped on purpose so a replace can never corrupt a structured value: JSON RTE, links, files, references, selects, numbers, dates, and the top-level `url` slug.
+The widget changes only `text` fields without an enum: single-line, multi-line, and markdown. The scan goes into groups, global fields, and modular blocks.
 
-The term is always escaped. There is no user-supplied regex.
+The widget does not change other fields. This prevents damage to structured values. These fields are not changed:
+
+- JSON RTE
+- Links
+- Files
+- References
+- Selects
+- Numbers
+- Dates
+- The top-level `url` slug
+
+The widget always escapes the term. You cannot enter a regex.
 
 ## Safeguards
 
-- **Fallback-locale trap.** Querying a non-master locale also returns fallback copies of entries that are not localized there. Writing one of those would localize the entry as a side effect, so those rows are skipped; the master pass covers their text.
-- Scans are sequential (100 entries per page, no fan-out) and updates pause 150 ms between entries to stay under Management API rate limits. Scans can be cancelled.
-- A soft cap of 5000 scanned entries surfaces "narrow the selection" instead of truncating silently.
-- Only changed top-level fields are sent in each update; the CMA merges them.
-- If the locale list cannot be loaded, the widget falls back to the master locale from stack data rather than failing.
+- **Fallback-locale trap.** A query in a locale that is not the master also returns fallback copies of entries that are not localized there. A write to one of these copies localizes the entry. Thus the widget skips these rows. The scan of the master locale includes their text.
+- Scans are sequential: 100 entries for each page, and no parallel requests. The widget waits 150 ms between entry updates. This keeps it below the Management API rate limits. You can cancel a scan.
+- The scan stops at 5000 entries. The widget then tells you to select fewer content types. It does not cut the results without a message.
+- Each update sends only the top-level fields that changed. The CMA merges them.
+- If the widget cannot load the list of locales, it uses the master locale from the stack data. It does not stop.
 
 ## Files
 
