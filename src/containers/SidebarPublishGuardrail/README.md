@@ -4,21 +4,9 @@ When you publish an entry with its references, Contentstack also publishes each 
 
 The widget does not publish. It only reads data.
 
-```
-Publishing to  [production ▾]
-✕ 2 blocked   ! 1 no rule   ✓ 9 ok
+![The widget in the entry sidebar. Three references are blocked because they are not in the QA stage. The details of one blocked entry are open.](docs/screenshot.png)
 
-▾ ✓ Home Page               Approved
-  ▾ ✕ Hero Banner           Draft → Approved
-      ✓ CTA Button          Live
-  ▸ ✓ Feature Grid  +3      Approved
-  ▾ ! Footer                No rule
-      ✕ Legal Links         Draft → Approved
-
-Publish rules
-  Move the entry to Approved before you publish.
-  All content types · en-us · 2 approvers
-```
+In this example, the publish rule for `staging` requires the **QA** stage. Reference 1 and Reference 2 are in **Review**, so they are blocked. The cloned entry has no workflow stage, so it is also blocked. The other entries are already live.
 
 ## Where it runs
 
